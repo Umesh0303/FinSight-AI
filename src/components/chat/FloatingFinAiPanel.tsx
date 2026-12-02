@@ -23,6 +23,8 @@ import {
 import { useFinAi } from '../../context/FinAiContext';
 import { useApp } from '../../context/AppContext';
 import { MicrophoneAudioRecorder } from '../../utils/audioRecorder';
+import { AssistantModeSelector } from './AssistantModeSelector';
+import { DocumentRagSources } from './DocumentRagSources';
 
 export const FloatingFinAiPanel: React.FC = () => {
   const {
@@ -32,6 +34,8 @@ export const FloatingFinAiPanel: React.FC = () => {
     isWakeWordEnabled,
     toggleWakeWord,
     wakeWordStatus,
+    assistantMode,
+    setAssistantMode,
     messages,
     sendMessage,
     isTyping,
@@ -224,11 +228,11 @@ export const FloatingFinAiPanel: React.FC = () => {
                 Fin AI
               </h2>
               <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#10b981]/25 text-[#34d399] border border-[#10b981]/40">
-                PRO
+                {assistantMode === 'rag' ? 'RAG' : 'PRO'}
               </span>
             </div>
             <p className="text-[10px] text-[#86bfa8] leading-tight">
-              {getPersonaLabel()}
+              {assistantMode === 'rag' ? 'Document RAG — Groq' : getPersonaLabel()}
             </p>
           </div>
         </div>
@@ -285,6 +289,11 @@ export const FloatingFinAiPanel: React.FC = () => {
             <X className="w-4 h-4" />
           </button>
         </div>
+      </div>
+
+      {/* Assistant Mode Switcher (Fin AI — Gemini vs Document RAG — Groq) */}
+      <div className="px-3 py-2 bg-white border-b border-[#e5dfd2]">
+        <AssistantModeSelector mode={assistantMode} onChange={setAssistantMode} compact />
       </div>
 
       {/* Wake Word Ribbon ("Hello Fin") */}
@@ -354,8 +363,8 @@ export const FloatingFinAiPanel: React.FC = () => {
         </div>
       )}
 
-      {/* Upstream Gemini API Quota Advisory Banner */}
-      {quotaNotice && (
+      {/* Upstream Gemini API Quota Advisory Banner (Gemini mode only) */}
+      {assistantMode === 'gemini' && quotaNotice && (
         <div className="px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-amber-900 text-[11px] leading-relaxed flex items-start justify-between gap-2 animate-in fade-in">
           <div className="flex items-start gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -401,12 +410,26 @@ export const FloatingFinAiPanel: React.FC = () => {
                 className={`p-3 rounded-2xl text-xs leading-relaxed shadow-2xs ${
                   m.role === 'user'
                     ? 'bg-[#0d5941] text-white rounded-tr-none'
+                    : m.isError && m.mode === 'rag'
+                    ? 'bg-amber-50 border border-amber-200 text-amber-950 rounded-tl-none'
                     : 'bg-white border border-[#e5dfd2] text-slate-800 rounded-tl-none'
                 }`}
               >
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === 'assistant' && m.isError && m.mode === 'rag' ? (
+                  <div className="flex items-start gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="whitespace-pre-wrap">{m.content}</div>
+                  </div>
+                ) : (
+                  <div className="whitespace-pre-wrap">{m.content}</div>
+                )}
 
-                {/* Real RAG Source Citations */}
+                {/* Deployed Document RAG Source References */}
+                {m.role === 'assistant' && m.ragSources && m.ragSources.length > 0 && (
+                  <DocumentRagSources sources={m.ragSources} compact />
+                )}
+
+                {/* Existing Gemini /api/chat Source Citations */}
                 {m.role === 'assistant' && m.citations && m.citations.length > 0 && (
                   <div className="mt-2.5 pt-2 border-t border-[#e5dfd2] space-y-1.5">
                     <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#0d5941]">
@@ -440,7 +463,9 @@ export const FloatingFinAiPanel: React.FC = () => {
 
                 {m.role === 'assistant' && (
                   <div className="mt-2 pt-1.5 border-t border-[#f0ece1] flex items-center justify-between text-[10px] text-slate-400">
-                    <span className="font-mono">{m.modelUsed || selectedModel}</span>
+                    <span className="font-mono">
+                      {m.mode === 'rag' ? 'Document RAG — Groq' : m.modelUsed || selectedModel}
+                    </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -498,7 +523,9 @@ export const FloatingFinAiPanel: React.FC = () => {
               <span className="w-1.5 h-1.5 rounded-full bg-[#0d5941] animate-bounce" />
               <span className="w-1.5 h-1.5 rounded-full bg-[#0d5941] animate-bounce [animation-delay:0.2s]" />
               <span className="w-1.5 h-1.5 rounded-full bg-[#0d5941] animate-bounce [animation-delay:0.4s]" />
-              <span className="ml-1 text-[10px] font-mono">Fin AI is analyzing...</span>
+              <span className="ml-1 text-[10px] font-mono">
+                {assistantMode === 'rag' ? 'Querying Document RAG...' : 'Fin AI is analyzing...'}
+              </span>
             </div>
           </div>
         )}
@@ -537,6 +564,8 @@ export const FloatingFinAiPanel: React.FC = () => {
             placeholder={
               isDictating
                 ? 'Listening to microphone...'
+                : assistantMode === 'rag'
+                ? 'Ask Document RAG about financial policy...'
                 : 'Ask Fin AI about transactions, surplus, risk...'
             }
             disabled={isTyping}
@@ -570,7 +599,9 @@ export const FloatingFinAiPanel: React.FC = () => {
 
         <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1.5 px-1">
           <span>Fin AI Intelligence Suite</span>
-          <span className="font-mono">{selectedModel}</span>
+          <span className="font-mono">
+            {assistantMode === 'rag' ? 'Document RAG — Groq' : selectedModel}
+          </span>
         </div>
       </div>
     </div>

@@ -20469,5 +20469,727 @@
     "lastLogin": "Just now",
     "last_login_at": "2026-11-04T08:52:25.308Z",
     "customerId": "CUST-1801"
+  },
+  {
+    "id": "de638b74-c733-4089-bc74-a5ddb35dd374",
+    "name": "Analyst Prospect",
+    "display_name": "Analyst Prospect",
+    "email": "prospect.analyst@example.com",
+    "role": "business_analyst",
+    "roleTitle": "Senior Financial Analyst",
+    "avatarInitials": "A",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:44.073Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:44.236Z",
+    "customerId": "CUST-6857",
+    "updated_at": "2026-11-25T06:25:44.236Z"
+  },
+  {
+    "id": "7ea54643-6cd8-4d07-a942-1b8693c11fe3",
+    "name": "Google Signer",
+    "display_name": "Google Signer",
+    "email": "google.prospect@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "G",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "google"
+    ],
+    "auth_provider": "google",
+    "emailVerified": true,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:44.135Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:44.135Z",
+    "customerId": "CUST-9261"
+  },
+  {
+    "id": "34fad8e6-a8ce-4629-bbd3-6e12040cc9b9",
+    "name": "Wealth Client",
+    "display_name": "Wealth Client",
+    "email": "client@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "W",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:44.148Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:44.148Z",
+    "customerId": "CUST-4400"
+  },
+  {
+    "id": "29214e7e-99fa-4ae4-ba1c-8d57d2f60b0f",
+    "name": "Pending Applicant",
+    "display_name": "Pending Applicant",
+    "email": "applicant.pending@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:44.244Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:44.244Z",
+    "customerId": "CUST-1894"
+  },
+  {
+    "id": "8e8963cb-310f-458a-8c71-ac7a48b8dccb",
+    "name": "First Registrant",
+    "display_name": "First Registrant",
+    "email": "test.unique.1795587944775@financial.org",
+    "role": "business_analyst",
+    "roleTitle": "Senior Financial Analyst",
+    "avatarInitials": "F",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:44.775Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:44.775Z",
+    "customerId": "CUST-6348"
+  },
+  {
+    "id": "979fddf3-cbb8-4eef-a93f-afd90954f78f",
+    "name": "Private Client",
+    "display_name": "Private Client",
+    "email": "client.vip@financial.org",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:44.844Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:44.844Z",
+    "customerId": "CUST-3207"
+  },
+  {
+    "id": "0e937897-0b27-4174-958c-fac1727d3004",
+    "name": "New Institutional User",
+    "display_name": "New Institutional User",
+    "email": "new.user.1795587945136@institutional.org",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "N",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.136Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.136Z",
+    "customerId": "CUST-6773"
+  },
+  {
+    "id": "e1fa3fd1-660a-4468-952b-8350d29ef65a",
+    "name": "Suspended Candidate",
+    "display_name": "Suspended Candidate",
+    "email": "suspended.test@finsight.ai",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "S",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.205Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.205Z",
+    "customerId": "CUST-7592"
+  },
+  {
+    "id": "1c0f3475-d646-4ae6-a200-d1972f98e260",
+    "name": "Self Registering User",
+    "display_name": "Self Registering User",
+    "email": "selfreg.1795587945286@financial.org",
+    "role": "risk_analyst",
+    "roleTitle": "Risk & Fraud Specialist",
+    "avatarInitials": "S",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.286Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.286Z",
+    "customerId": "CUST-7812"
+  },
+  {
+    "id": "d416ae93-fe5b-4978-8178-f8377dd1836d",
+    "name": "Sneaky Attacker",
+    "display_name": "Sneaky Attacker",
+    "email": "sneaky.1795587945345@attacker.org",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "S",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.345Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.345Z",
+    "customerId": "CUST-3423"
+  },
+  {
+    "id": "6a7b6570-63d7-462c-88d1-b5c057c01df0",
+    "name": "Standard Customer",
+    "display_name": "Standard Customer",
+    "email": "client.norole@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "S",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.420Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.420Z",
+    "customerId": "CUST-3451"
+  },
+  {
+    "id": "3befcaac-b8fd-499b-92e7-d504729341b5",
+    "name": "Privilege Attacker 1",
+    "display_name": "Privilege Attacker 1",
+    "email": "attacker.admin@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.484Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.484Z",
+    "customerId": "CUST-4647"
+  },
+  {
+    "id": "a22f58cd-0cc8-42d6-b98c-c851b28e3932",
+    "name": "Privilege Attacker 2",
+    "display_name": "Privilege Attacker 2",
+    "email": "attacker.analyst@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.562Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.562Z",
+    "customerId": "CUST-9040"
+  },
+  {
+    "id": "d3dbd30d-be30-4b0a-9f5d-72c985c9cbb3",
+    "name": "Privilege Attacker 3",
+    "display_name": "Privilege Attacker 3",
+    "email": "attacker.risk@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.625Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.625Z",
+    "customerId": "CUST-9775"
+  },
+  {
+    "id": "734f7cf6-74a9-4db0-a7e3-a10ec6d93a5b",
+    "name": "Target For Role Change",
+    "display_name": "Target For Role Change",
+    "email": "target.change@example.com",
+    "role": "risk_analyst",
+    "roleTitle": "Risk & Fraud Specialist",
+    "avatarInitials": "T",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.681Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.681Z",
+    "customerId": "CUST-8813"
+  },
+  {
+    "id": "26e8d684-c612-430d-9d40-93a1e3bfa396",
+    "name": "Governance Test User",
+    "display_name": "Governance Test User",
+    "email": "governance.test@finsight.ai",
+    "role": "unassigned",
+    "roleTitle": "Pending Role Assignment",
+    "avatarInitials": "G",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.769Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.769Z",
+    "customerId": "CUST-5987"
+  },
+  {
+    "id": "98bd0157-9c3f-4602-92c8-738591ce8428",
+    "name": "Malicious Attacker",
+    "display_name": "Malicious Attacker",
+    "email": "attacker@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "M",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.886Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.886Z",
+    "customerId": "CUST-1644"
+  },
+  {
+    "id": "7a22635f-ff8c-487d-8935-641be29378e7",
+    "name": "New Integration Customer",
+    "display_name": "New Integration Customer",
+    "email": "integration.customer@finsight.ai",
+    "role": "unassigned",
+    "roleTitle": "Pending Role Assignment",
+    "avatarInitials": "N",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:25:45.957Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:25:45.957Z",
+    "customerId": "CUST-2732"
+  },
+  {
+    "id": "d8eae45e-9f4f-4f07-9ab1-7fb15ced261e",
+    "name": "Analyst Prospect",
+    "display_name": "Analyst Prospect",
+    "email": "prospect.analyst@example.com",
+    "role": "business_analyst",
+    "roleTitle": "Senior Financial Analyst",
+    "avatarInitials": "A",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:14.971Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:15.162Z",
+    "customerId": "CUST-4435",
+    "updated_at": "2026-11-25T06:27:15.162Z"
+  },
+  {
+    "id": "e250b9d0-f31e-4a7c-9eea-01eefdfdb45a",
+    "name": "Google Signer",
+    "display_name": "Google Signer",
+    "email": "google.prospect@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "G",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "google"
+    ],
+    "auth_provider": "google",
+    "emailVerified": true,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:15.038Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:15.038Z",
+    "customerId": "CUST-6767"
+  },
+  {
+    "id": "3123301b-5902-4154-844a-6ac6240b1ac6",
+    "name": "Wealth Client",
+    "display_name": "Wealth Client",
+    "email": "client@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "W",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:15.059Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:15.059Z",
+    "customerId": "CUST-2244"
+  },
+  {
+    "id": "dde7ce52-3659-45ec-ae1f-69cb4325eb98",
+    "name": "Pending Applicant",
+    "display_name": "Pending Applicant",
+    "email": "applicant.pending@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:15.174Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:15.174Z",
+    "customerId": "CUST-7191"
+  },
+  {
+    "id": "89a2f4df-6c93-4529-891c-b80fa02ccc18",
+    "name": "First Registrant",
+    "display_name": "First Registrant",
+    "email": "test.unique.1795588035744@financial.org",
+    "role": "business_analyst",
+    "roleTitle": "Senior Financial Analyst",
+    "avatarInitials": "F",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:15.744Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:15.744Z",
+    "customerId": "CUST-4046"
+  },
+  {
+    "id": "11a861fd-e3f2-493d-9d2e-1cd49a064f30",
+    "name": "Private Client",
+    "display_name": "Private Client",
+    "email": "client.vip@financial.org",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:15.807Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:15.807Z",
+    "customerId": "CUST-3915"
+  },
+  {
+    "id": "0b529cc3-6ba2-4764-9d0b-53ad568d3ae0",
+    "name": "New Institutional User",
+    "display_name": "New Institutional User",
+    "email": "new.user.1795588036123@institutional.org",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "N",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.123Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.123Z",
+    "customerId": "CUST-4999"
+  },
+  {
+    "id": "06cb3d72-d3a9-45f7-a088-a2eb8f82c6e2",
+    "name": "Suspended Candidate",
+    "display_name": "Suspended Candidate",
+    "email": "suspended.test@finsight.ai",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "S",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.207Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.207Z",
+    "customerId": "CUST-2519"
+  },
+  {
+    "id": "e446530f-a704-4775-a9bd-98797c23a45b",
+    "name": "Self Registering User",
+    "display_name": "Self Registering User",
+    "email": "selfreg.1795588036305@financial.org",
+    "role": "risk_analyst",
+    "roleTitle": "Risk & Fraud Specialist",
+    "avatarInitials": "S",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.305Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.305Z",
+    "customerId": "CUST-6152"
+  },
+  {
+    "id": "634a4a3f-4c39-4bd8-a813-3ab8b205d884",
+    "name": "Sneaky Attacker",
+    "display_name": "Sneaky Attacker",
+    "email": "sneaky.1795588036369@attacker.org",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "S",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.369Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.369Z",
+    "customerId": "CUST-2948"
+  },
+  {
+    "id": "da2a22f5-9397-4179-89df-80ff555af2d7",
+    "name": "Standard Customer",
+    "display_name": "Standard Customer",
+    "email": "client.norole@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "S",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.449Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.449Z",
+    "customerId": "CUST-6025"
+  },
+  {
+    "id": "62daa47c-aee0-470f-a3ef-55193012b672",
+    "name": "Privilege Attacker 1",
+    "display_name": "Privilege Attacker 1",
+    "email": "attacker.admin@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.517Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.517Z",
+    "customerId": "CUST-6313"
+  },
+  {
+    "id": "24c3770d-1098-45ec-9601-2c62d4a492a6",
+    "name": "Privilege Attacker 2",
+    "display_name": "Privilege Attacker 2",
+    "email": "attacker.analyst@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.584Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.584Z",
+    "customerId": "CUST-5775"
+  },
+  {
+    "id": "75a2f923-8884-48b1-b6b1-1f0ff40d9337",
+    "name": "Privilege Attacker 3",
+    "display_name": "Privilege Attacker 3",
+    "email": "attacker.risk@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "P",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.648Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.648Z",
+    "customerId": "CUST-1271"
+  },
+  {
+    "id": "1c429a7e-54c8-4800-a0fd-43db396609cd",
+    "name": "Target For Role Change",
+    "display_name": "Target For Role Change",
+    "email": "target.change@example.com",
+    "role": "risk_analyst",
+    "roleTitle": "Risk & Fraud Specialist",
+    "avatarInitials": "T",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.707Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.707Z",
+    "customerId": "CUST-4374"
+  },
+  {
+    "id": "57b039f1-7727-4e18-85b8-6047ad094fe4",
+    "name": "Governance Test User",
+    "display_name": "Governance Test User",
+    "email": "governance.test@finsight.ai",
+    "role": "unassigned",
+    "roleTitle": "Pending Role Assignment",
+    "avatarInitials": "G",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.782Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.782Z",
+    "customerId": "CUST-6782"
+  },
+  {
+    "id": "e7a4060d-5f93-48ca-93ab-bb4da9eb0d3f",
+    "name": "Malicious Attacker",
+    "display_name": "Malicious Attacker",
+    "email": "attacker@example.com",
+    "role": "customer",
+    "roleTitle": "Personal Wealth Client",
+    "avatarInitials": "M",
+    "accountStatus": "ACTIVE",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.879Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.879Z",
+    "customerId": "CUST-1521"
+  },
+  {
+    "id": "66a01215-ac91-45cb-94cc-2ea9f097fd2d",
+    "name": "New Integration Customer",
+    "display_name": "New Integration Customer",
+    "email": "integration.customer@finsight.ai",
+    "role": "unassigned",
+    "roleTitle": "Pending Role Assignment",
+    "avatarInitials": "N",
+    "accountStatus": "SUSPENDED",
+    "authProviders": [
+      "email"
+    ],
+    "auth_provider": "email",
+    "emailVerified": false,
+    "createdDate": "2026-11-25",
+    "created_at": "2026-11-25T06:27:16.937Z",
+    "lastLogin": "Just now",
+    "last_login_at": "2026-11-25T06:27:16.937Z",
+    "customerId": "CUST-6717"
   }
 ]

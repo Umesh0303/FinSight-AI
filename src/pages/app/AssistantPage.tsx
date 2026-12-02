@@ -20,12 +20,16 @@ import {
 
 import { AppLayout } from '../../components/layout/AppLayout';
 import { Button } from '../../components/ui/Button';
+import { AssistantModeSelector } from '../../components/chat/AssistantModeSelector';
+import { DocumentRagSources } from '../../components/chat/DocumentRagSources';
 import { useApp } from '../../context/AppContext';
 import { useFinAi } from '../../context/FinAiContext';
 import { MicrophoneAudioRecorder } from '../../utils/audioRecorder';
 
 export const AssistantPage: React.FC = () => {
   const {
+    assistantMode,
+    setAssistantMode,
     messages,
     sendMessage,
     isTyping,
@@ -173,7 +177,7 @@ export const AssistantPage: React.FC = () => {
   return (
     <AppLayout
       title="Fin AI Assistant"
-      subtitle="Context-aware financial intelligence powered by Google Gemini models."
+      subtitle="Context-aware financial intelligence powered by Google Gemini and Document RAG."
     >
       <div className="bg-white border border-[#ece7dc] rounded-2xl shadow-xs flex flex-col h-[calc(100vh-210px)] min-h-[560px]">
         {/* Fin AI Header & Control Ribbon */}
@@ -185,16 +189,33 @@ export const AssistantPage: React.FC = () => {
               </span>
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-heading font-semibold text-base text-[#092b1e]">
                   Fin AI Copilot
                 </h2>
-                <span className="text-[10px] font-semibold text-[#0d5941] bg-[#d7f4e6] px-2 py-0.5 rounded-full border border-[#aee3cb]">
-                  Multi-Turn Active
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    assistantMode === 'rag'
+                      ? 'text-[#0d5941] bg-[#d7f4e6] border-[#aee3cb]'
+                      : 'text-[#092b1e] bg-[#f5ebd0] border-[#e4cf95]'
+                  }`}
+                >
+                  {assistantMode === 'rag' ? 'Active: Document RAG — Groq' : 'Active: Fin AI — Gemini'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
-                Grounding: Supabase pgvector RAG · Session Clearance: <span className="font-semibold text-slate-700">{currentUser?.roleTitle || selectedPersona} ({currentUser?.role || 'CUSTOMER'})</span>
+                {assistantMode === 'rag' ? (
+                  <>
+                    Grounded Q&amp;A via deployed Document RAG API · Verified Supabase Auth session
+                  </>
+                ) : (
+                  <>
+                    Grounding: Supabase pgvector RAG · Session Clearance:{' '}
+                    <span className="font-semibold text-slate-700">
+                      {currentUser?.roleTitle || selectedPersona} ({currentUser?.role || 'CUSTOMER'})
+                    </span>
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -251,20 +272,27 @@ export const AssistantPage: React.FC = () => {
               </span>
             </button>
 
-            {/* Model Selector Dropdown */}
-            <div className="flex items-center gap-1 bg-white border border-[#ded8cb] rounded-xl px-2 py-1 text-xs">
-              <Cpu className="w-3.5 h-3.5 text-[#0d5941]" />
-              <select
-                value={selectedModel}
-                onChange={(e) => setSelectedModel(e.target.value)}
-                className="bg-transparent text-xs font-medium text-slate-700 focus:outline-none cursor-pointer"
-                title="Select Gemini Model"
-              >
-                <option value="gemini-3.5-flash">General: gemini-3.5-flash</option>
-                <option value="gemini-3.1-flash-lite">Fast: gemini-3.1-flash-lite</option>
-                <option value="gemini-3.1-pro-preview">Complex: gemini-3.1-pro-preview</option>
-              </select>
-            </div>
+            {/* Gemini Model Selector Dropdown (preserved for Gemini mode) */}
+            {assistantMode === 'gemini' ? (
+              <div className="flex items-center gap-1 bg-white border border-[#ded8cb] rounded-xl px-2 py-1 text-xs">
+                <Cpu className="w-3.5 h-3.5 text-[#0d5941]" />
+                <select
+                  value={selectedModel}
+                  onChange={(e) => setSelectedModel(e.target.value)}
+                  className="bg-transparent text-xs font-medium text-slate-700 focus:outline-none cursor-pointer"
+                  title="Select Gemini Model"
+                >
+                  <option value="gemini-3.5-flash">General: gemini-3.5-flash</option>
+                  <option value="gemini-3.1-flash-lite">Fast: gemini-3.1-flash-lite</option>
+                  <option value="gemini-3.1-pro-preview">Complex: gemini-3.1-pro-preview</option>
+                </select>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 bg-[#ebf7f1] border border-[#bfe3d2] rounded-xl px-2.5 py-1 text-xs text-[#0d5941] font-semibold">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Groq RAG Engine</span>
+              </div>
+            )}
 
             {/* Authorized Role Clearance Indicator */}
             <div className="flex items-center gap-1.5 bg-[#faf7f0] border border-[#ded8cb] rounded-xl px-2.5 py-1 text-xs text-slate-700">
@@ -276,15 +304,37 @@ export const AssistantPage: React.FC = () => {
             <button
               onClick={clearHistory}
               className="p-1.5 rounded-xl border border-[#ded8cb] bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-              title="Reset Conversation"
+              title={assistantMode === 'rag' ? 'Reset Document RAG Conversation' : 'Reset Gemini Conversation'}
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Upstream Gemini API Quota Advisory Banner */}
-        {quotaNotice && (
+        {/* Assistant Mode Selector Bar */}
+        <div className="px-3.5 sm:px-4 py-2.5 border-b border-[#ece7dc] bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <AssistantModeSelector mode={assistantMode} onChange={setAssistantMode} />
+          <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+            {assistantMode === 'rag' ? (
+              <>
+                <FileText className="w-3.5 h-3.5 text-[#0d5941] shrink-0" />
+                <span>
+                  Document-grounded mode: answers come exclusively from the deployed RAG API with verified Supabase Auth.
+                </span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3.5 h-3.5 text-[#0d5941] shrink-0" />
+                <span>
+                  General Fin AI financial copilot powered by Google Gemini ({selectedModel}).
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Upstream Gemini API Quota Advisory Banner (Gemini mode only) */}
+        {assistantMode === 'gemini' && quotaNotice && (
           <div className="mx-4 mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed flex items-start justify-between gap-3 animate-in fade-in">
             <div className="flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -341,12 +391,26 @@ export const AssistantPage: React.FC = () => {
                 className={`p-4 rounded-2xl text-xs leading-relaxed ${
                   m.role === 'user'
                     ? 'bg-[#0d5941] text-white rounded-tr-none'
+                    : m.isError && m.mode === 'rag'
+                    ? 'bg-amber-50 border border-amber-200 text-amber-950 rounded-tl-none shadow-2xs'
                     : 'bg-[#faf7f0] border border-[#ece7dc] text-slate-800 rounded-tl-none shadow-2xs'
                 }`}
               >
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === 'assistant' && m.isError && m.mode === 'rag' ? (
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="whitespace-pre-wrap">{m.content}</div>
+                  </div>
+                ) : (
+                  <div className="whitespace-pre-wrap">{m.content}</div>
+                )}
 
-                {/* Real RAG Source Citations */}
+                {/* Deployed Document RAG Source References (filename, page number, section title only) */}
+                {m.role === 'assistant' && m.ragSources && m.ragSources.length > 0 && (
+                  <DocumentRagSources sources={m.ragSources} />
+                )}
+
+                {/* Existing Gemini /api/chat Source Citations */}
                 {m.role === 'assistant' && m.citations && m.citations.length > 0 && (
                   <div className="mt-3 pt-2.5 border-t border-[#ece7dc] space-y-2">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0d5941]">
@@ -383,10 +447,11 @@ export const AssistantPage: React.FC = () => {
                 )}
 
                 {m.role === 'assistant' && (
-
                   <div className="mt-3 pt-2 border-t border-[#ece7dc] flex items-center justify-between text-[11px] text-slate-400">
                     <span className="font-mono text-[10px]">
-                      Model: {m.modelUsed || selectedModel}
+                      {m.mode === 'rag'
+                        ? 'Mode: Document RAG — Groq'
+                        : `Model: ${m.modelUsed || selectedModel}`}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -443,7 +508,9 @@ export const AssistantPage: React.FC = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0d5941] animate-bounce [animation-delay:0.2s]" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0d5941] animate-bounce [animation-delay:0.4s]" />
                 <span className="ml-1 text-[11px] font-medium font-mono text-slate-500">
-                  Fin AI is generating response...
+                  {assistantMode === 'rag'
+                    ? 'Querying Document RAG — Groq (cold starts may take up to a minute)...'
+                    : 'Fin AI is generating response...'}
                 </span>
               </div>
             </div>
@@ -484,7 +551,9 @@ export const AssistantPage: React.FC = () => {
               placeholder={
                 isListening
                   ? 'Listening to microphone... Speak now'
-                  : `Ask Fin AI about portfolio surplus, transactions, or fraud risk...`
+                  : assistantMode === 'rag'
+                  ? 'Ask Document RAG about financial policy, account security, or compliance...'
+                  : 'Ask Fin AI about portfolio surplus, transactions, or fraud risk...'
               }
               disabled={isTyping}
               className={`flex-1 px-4 py-2.5 bg-white border rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 ${
@@ -521,9 +590,15 @@ export const AssistantPage: React.FC = () => {
           </form>
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 px-1">
-            <span>
-              Multi-turn model: <strong className="text-slate-600 font-mono">{selectedModel}</strong> · Voice: <strong className="text-slate-600 font-mono">gemini-3.8-live</strong>
-            </span>
+            {assistantMode === 'rag' ? (
+              <span>
+                Active mode: <strong className="text-slate-600 font-mono">Document RAG — Groq</strong> · Auth: <strong className="text-slate-600 font-mono">Supabase JWT</strong>
+              </span>
+            ) : (
+              <span>
+                Multi-turn model: <strong className="text-slate-600 font-mono">{selectedModel}</strong> · Voice: <strong className="text-slate-600 font-mono">gemini-3.8-live</strong>
+              </span>
+            )}
             <span>Fin AI Intelligence Suite</span>
           </div>
         </div>

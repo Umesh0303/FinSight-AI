@@ -192,7 +192,11 @@ const Router: React.FC = () => {
     return <AssistantPage />;
   }
 
+  // Protected: Document RAG Governance Console (Only ADMIN allowed; FastAPI also enforces 403)
   if (currentPath === '/app/documents') {
+    if (currentRole !== 'ADMIN') {
+      return <AccessDeniedPage requiredRole="Platform Administrator" />;
+    }
     return <DocumentsPage />;
   }
 

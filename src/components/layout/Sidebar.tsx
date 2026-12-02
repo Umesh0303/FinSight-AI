@@ -150,7 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Knowledge / Docs',
       icon: FileText,
       path: '/app/documents',
-      allowedRoles: ['ADMIN', 'BUSINESS_ANALYST', 'RISK_FRAUD_ANALYST'],
+      allowedRoles: ['ADMIN'],
       isActive: currentPath === '/app/documents'
     },
     {

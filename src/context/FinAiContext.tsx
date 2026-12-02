@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
 import { useApp } from './AppContext';
-import type { RagCitation } from '../types/rag';
+import { getValidAuthToken } from '../lib/supabase';
+import type { AssistantMode, DocumentRagSource, RagCitation } from '../types/rag';
+import { DocumentRagError, sendDocumentRagMessage } from '../services/ragApi';
 
 export interface FinAiMessage {
   id: string;
@@ -11,6 +13,9 @@ export interface FinAiMessage {
   chips?: string[];
   citations?: RagCitation[];
   grounded?: boolean;
+  mode?: AssistantMode;
+  ragSources?: DocumentRagSource[];
+  isError?: boolean;
 }
 
 
@@ -29,6 +34,9 @@ interface FinAiContextType {
   toggleWakeWord: () => void;
   wakeWordStatus: WakeWordStatus;
   wakeWordFeedback: string | null;
+  assistantMode: AssistantMode;
+  setAssistantMode: (mode: AssistantMode) => void;
+  ragSessionId: string | null;
   messages: FinAiMessage[];
   setMessages: React.Dispatch<React.SetStateAction<FinAiMessage[]>>;
   sendMessage: (content: string) => Promise<void>;
@@ -85,7 +93,7 @@ const playWakeChime = () => {
 };
 
 export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentRole, currentUser } = useApp();
+  const { currentRole, currentUser, isAuthenticated } = useApp();
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
@@ -93,9 +101,14 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isWakeWordEnabled, setIsWakeWordEnabled] = useState(false);
   const [wakeWordStatus, setWakeWordStatus] = useState<WakeWordStatus>('off');
   const [wakeWordFeedback, setWakeWordFeedback] = useState<string | null>(null);
+  const [assistantMode, setAssistantModeState] = useState<AssistantMode>('gemini');
+  const [ragSessionId, setRagSessionId] = useState<string | null>(null);
+  const ragSessionIdRef = useRef<string | null>(null);
+  const prevUserIdRef = useRef<string | undefined>(currentUser?.id);
   const [selectedModel, setSelectedModel] = useState<string>('gemini-3.5-flash');
   const [selectedPersona, setSelectedPersona] = useState<string>(currentRole);
-  const [isTyping, setIsTyping] = useState(false);
+  const [isGeminiTyping, setIsGeminiTyping] = useState(false);
+  const [isRagTyping, setIsRagTyping] = useState(false);
   const [micNotice, setMicNotice] = useState<string | null>(null);
   const [quotaNotice, setQuotaNotice] = useState<string | null>(null);
 
@@ -104,14 +117,15 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSelectedPersona(currentRole);
   }, [currentRole]);
 
-  // Initial greeting as specified in prompt
-  const [messages, setMessages] = useState<FinAiMessage[]>([
+  // Initial Gemini greeting (preserved as default mode)
+  const [geminiMessages, setGeminiMessages] = useState<FinAiMessage[]>([
     {
       id: 'msg-init',
       role: 'assistant',
       content: "Hello! I'm Fin AI, your financial assistant. How can I help you today?",
       time: '10:00 AM',
       modelUsed: 'gemini-3.5-flash',
+      mode: 'gemini',
       chips: [
         'What is my monthly savings surplus?',
         'Summarize top fraud risk anomalies',
@@ -120,6 +134,28 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ]
     }
   ]);
+
+  // Independent Document RAG conversation history
+  const [ragMessages, setRagMessages] = useState<FinAiMessage[]>([
+    {
+      id: 'rag-init',
+      role: 'assistant',
+      content:
+        'Document RAG mode is active. Ask questions grounded in authorized policy and financial documents via the deployed RAG API.',
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      modelUsed: 'Document RAG — Groq',
+      mode: 'rag',
+      chips: [
+        'What does the financial policy say?',
+        'Summarize account security guidelines',
+        'What are the compliance review procedures?'
+      ]
+    }
+  ]);
+
+  const messages = assistantMode === 'rag' ? ragMessages : geminiMessages;
+  const setMessages = assistantMode === 'rag' ? setRagMessages : setGeminiMessages;
+  const isTyping = assistantMode === 'rag' ? isRagTyping : isGeminiTyping;
 
   // Wake word speech recognition ref
   const wakeRecognitionRef = useRef<any>(null);
@@ -242,16 +278,26 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       };
 
       try {
-        const token = localStorage.getItem('finsight_token');
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (token) headers['Authorization'] = `Bearer ${token}`;
+        let token = await getValidAuthToken(false);
+        const makeSpeakRequest = async (authToken: string | null) => {
+          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+          return fetch('/api/speak', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ text, voice: 'Kore' }),
+            signal: controller.signal
+          });
+        };
 
-        const res = await fetch('/api/speak', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ text, voice: 'Kore' }),
-          signal: controller.signal
-        });
+        let res = await makeSpeakRequest(token);
+        if (res.status === 401 && !controller.signal.aborted) {
+          const refreshed = await getValidAuthToken(true);
+          if (refreshed && refreshed !== token) {
+            token = refreshed;
+            res = await makeSpeakRequest(token);
+          }
+        }
 
         if (!res.ok) throw new Error('TTS error');
         const data = await res.json();
@@ -323,50 +369,140 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setVoiceInitialPrompt(null);
   }, []);
 
-  // Multi-turn sendMessage to server-side Gemini endpoint
+  const setAssistantMode = useCallback(
+    (mode: AssistantMode) => {
+      stopVoicePlayback();
+      setAssistantModeState(mode);
+    },
+    [stopVoicePlayback]
+  );
+
+  // Shared sendMessage dispatcher: strictly isolates Gemini (/api/chat) and Document RAG (/api/v1/chat)
   const sendMessage = async (content: string) => {
-    if (!content.trim() || isTyping) return;
+    const trimmed = content.trim();
+    const targetMode = assistantMode;
+
+    if (!trimmed) return;
+    if (targetMode === 'rag' ? isRagTyping : isGeminiTyping) return;
+
     stopVoicePlayback();
 
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const userMsg: FinAiMessage = {
       id: `msg-${Date.now()}-u`,
       role: 'user',
-      content: content.trim(),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      content: trimmed,
+      time: nowTime,
+      mode: targetMode
     };
 
-    const newHistory = [...messages, userMsg];
-    setMessages(newHistory);
-    setIsTyping(true);
+    if (targetMode === 'rag') {
+      setRagMessages((prev) => [...prev, userMsg]);
+      setIsRagTyping(true);
+
+      try {
+        const ragResponse = await sendDocumentRagMessage(trimmed, {
+          sessionId: ragSessionIdRef.current,
+          useCustomerOrchestrator: true
+        });
+        if (ragResponse.sessionId) {
+          ragSessionIdRef.current = ragResponse.sessionId;
+          setRagSessionId(ragResponse.sessionId);
+        }
+        const ragAssistantMsg: FinAiMessage = {
+          id: `rag-${Date.now()}-a`,
+          role: 'assistant',
+          content: ragResponse.answer,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          modelUsed: 'Document RAG — Groq',
+          mode: 'rag',
+          ragSources: ragResponse.sources.length > 0 ? ragResponse.sources : undefined,
+          grounded: ragResponse.sources.length > 0
+        };
+        setRagMessages((prev) => [...prev, ragAssistantMsg]);
+      } catch (err: unknown) {
+        // Never fall back to Gemini on Document RAG failures
+        const safeErrorMessage =
+          err instanceof DocumentRagError
+            ? err.message
+            : 'The Document RAG service could not be reached. Please try again.';
+
+        setRagMessages((prev) => [
+          ...prev,
+          {
+            id: `rag-${Date.now()}-err`,
+            role: 'assistant',
+            content: safeErrorMessage,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            modelUsed: 'Document RAG — Groq',
+            mode: 'rag',
+            isError: true
+          }
+        ]);
+      } finally {
+        setIsRagTyping(false);
+      }
+      return;
+    }
+
+    // Existing Fin AI — Gemini multi-turn flow (/api/chat) preserved intact
+    const newHistory = [...geminiMessages, userMsg];
+    setGeminiMessages(newHistory);
+    setIsGeminiTyping(true);
 
     try {
-      const token = localStorage.getItem('finsight_token');
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          messages: newHistory.map((m) => ({ role: m.role, content: m.content })),
-          model: selectedModel,
-          role: selectedPersona
-        })
+      let token = await getValidAuthToken(false);
+      const buildChatHeaders = (authToken: string | null): Record<string, string> => {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+        return headers;
+      };
+      const chatPayload = JSON.stringify({
+        messages: newHistory.map((m) => ({ role: m.role, content: m.content })),
+        model: selectedModel,
+        role: selectedPersona
       });
+
+      let res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: buildChatHeaders(token),
+        body: chatPayload
+      });
+
+      if (res.status === 401) {
+        const refreshed = await getValidAuthToken(true);
+        if (refreshed && refreshed !== token) {
+          token = refreshed;
+          res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: buildChatHeaders(token),
+            body: chatPayload
+          });
+        }
+      }
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         const errType = errorData?.errorType || '';
         const errMsg = errorData?.error || `Server returned ${res.status}`;
+        const isDatabaseOrMappingErr =
+          errType === 'DATABASE_UNAVAILABLE' ||
+          errType === 'DATABASE_SERVICE_UNAVAILABLE' ||
+          errType === 'MISSING_CUSTOMER_MAPPING' ||
+          errType === 'INVALID_CUSTOMER_MAPPING' ||
+          errType === 'CUSTOMER_NOT_FOUND' ||
+          errType === 'CUSTOMER_INACTIVE' ||
+          errType === 'CROSS_CUSTOMER_ACCESS_DENIED';
         if (
-          res.status === 429 ||
-          res.status === 503 ||
-          errType === 'QUOTA_EXCEEDED' ||
-          errType === 'MODEL_UNAVAILABLE' ||
-          errMsg.toLowerCase().includes('quota') ||
-          errMsg.toLowerCase().includes('demand') ||
-          errMsg.toLowerCase().includes('resource_exhausted') ||
-          errMsg.toLowerCase().includes('rate limit')
+          !isDatabaseOrMappingErr &&
+          (res.status === 429 ||
+            errType === 'QUOTA_EXCEEDED' ||
+            errType === 'MODEL_UNAVAILABLE' ||
+            (res.status === 503 && errType !== 'MISSING_API_KEY') ||
+            errMsg.toLowerCase().includes('quota') ||
+            errMsg.toLowerCase().includes('demand') ||
+            errMsg.toLowerCase().includes('resource_exhausted') ||
+            errMsg.toLowerCase().includes('rate limit'))
         ) {
           setQuotaNotice(
             'Upstream Google Gemini API daily rate limit reached on the active provider key. Core financial analytics, transactions, and risk dashboards remain 100% operational. Inference will resume automatically as provider quota resets.'
@@ -384,38 +520,64 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         content: data.text || 'No response generated.',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         modelUsed: data.modelUsed || selectedModel,
+        mode: 'gemini',
         citations: Array.isArray(data.citations) && data.citations.length > 0 ? data.citations : undefined,
         grounded: Boolean(data.grounded || (Array.isArray(data.citations) && data.citations.length > 0))
       };
 
-      setMessages((prev) => [...prev, assistantMsg]);
+      setGeminiMessages((prev) => [...prev, assistantMsg]);
 
     } catch (err: any) {
       const errorMsg = err?.message || 'Unable to connect to Fin AI / Gemini API service.';
-      setMessages((prev) => [
+      setGeminiMessages((prev) => [
         ...prev,
         {
           id: `msg-${Date.now()}-err`,
           role: 'assistant',
           content: `⚠️ **Connection Notice:** ${errorMsg}`,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          modelUsed: `${selectedModel} (connection notice)`
+          modelUsed: `${selectedModel} (connection notice)`,
+          mode: 'gemini',
+          isError: true
         }
       ]);
     } finally {
-      setIsTyping(false);
+      setIsGeminiTyping(false);
     }
   };
 
   const clearHistory = () => {
     stopVoicePlayback();
-    setMessages([
+    if (assistantMode === 'rag') {
+      ragSessionIdRef.current = null;
+      setRagSessionId(null);
+      setRagMessages([
+        {
+          id: `rag-${Date.now()}`,
+          role: 'assistant',
+          content:
+            'Document RAG mode is active. Ask questions grounded in authorized policy and financial documents via the deployed RAG API.',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          modelUsed: 'Document RAG — Groq',
+          mode: 'rag',
+          chips: [
+            'What does the financial policy say?',
+            'Summarize account security guidelines',
+            'What are the compliance review procedures?'
+          ]
+        }
+      ]);
+      return;
+    }
+
+    setGeminiMessages([
       {
         id: `msg-${Date.now()}`,
         role: 'assistant',
         content: "Hello! I'm Fin AI, your financial assistant. How can I help you today?",
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         modelUsed: selectedModel,
+        mode: 'gemini',
         chips: [
           'What is my monthly savings surplus?',
           'Summarize top fraud risk anomalies',
@@ -580,6 +742,33 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [isVoiceModalOpen, isWakeWordEnabled, startWakeWordListening]);
 
+  // Clear Document RAG session_id & conversation on sign-out or user account switch
+  useEffect(() => {
+    const userSwitched = prevUserIdRef.current !== currentUser?.id;
+    prevUserIdRef.current = currentUser?.id;
+
+    if (!isAuthenticated || userSwitched) {
+      ragSessionIdRef.current = null;
+      setRagSessionId(null);
+      setRagMessages([
+        {
+          id: `rag-init-${Date.now()}`,
+          role: 'assistant',
+          content:
+            'Document RAG mode is active. Ask questions grounded in authorized policy and financial documents via the deployed RAG API.',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          modelUsed: 'Document RAG — Groq',
+          mode: 'rag',
+          chips: [
+            'What does the financial policy say?',
+            'Summarize account security guidelines',
+            'What are the compliance review procedures?'
+          ]
+        }
+      ]);
+    }
+  }, [isAuthenticated, currentUser?.id]);
+
   // Clean up on unmount or user change
   useEffect(() => {
     return () => {
@@ -591,15 +780,26 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Direct audio transcription using gemini-3.5-transcribe model
   const transcribeAudio = useCallback(async (base64Audio: string, mimeType: string = 'audio/wav'): Promise<string> => {
     try {
-      const token = localStorage.getItem('finsight_token');
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
+      let token = await getValidAuthToken(false);
+      const sendTranscribe = async (authToken: string | null) => {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+        return fetch('/api/transcribe', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ audio: base64Audio, mimeType })
+        });
+      };
 
-      const res = await fetch('/api/transcribe', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ audio: base64Audio, mimeType })
-      });
+      let res = await sendTranscribe(token);
+      if (res.status === 401) {
+        const refreshed = await getValidAuthToken(true);
+        if (refreshed && refreshed !== token) {
+          token = refreshed;
+          res = await sendTranscribe(token);
+        }
+      }
+
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.error || 'Transcription failed');
@@ -627,6 +827,9 @@ export const FinAiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         toggleWakeWord,
         wakeWordStatus,
         wakeWordFeedback,
+        assistantMode,
+        setAssistantMode,
+        ragSessionId,
         messages,
         setMessages,
         sendMessage,
